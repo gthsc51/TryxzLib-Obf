@@ -26,18 +26,6 @@ local Tweens = {
 }
 
 -- ==========================================
--- BUILT-IN NAMED ICON REGISTRY
--- ==========================================
-local BuiltInIcons = {
-    ["main"] = "84765292939549",
-    ["settings"] = "74068117822325",
-    ["check"] = "79193673706870",
-    ["x"] = "116816705194558",
-    ["X"] = "116816705194558",
-    ["user"] = "128089003610133"
-}
-
--- ==========================================
 -- DUAL-GRADIENT MULTI-COLOR THEMES
 -- ==========================================
 local ThemeOrder = {"Obsidian", "Crimson Night", "Abyss Ocean", "Emerald Forest", "Solar Amber", "Sakura Dusk"}
@@ -688,78 +676,46 @@ function TryxzLib:PlaySound(soundOrType, customVolume)
 end
 
 -- ==========================================
--- SMART ICON RESOLVER & CIRCULAR RENDERER
+-- ICON RENDERER (ONLY NUMERIC IDs & rbxassetid:// / rbxthumb://)
 -- ==========================================
-function TryxzLib:RegisterIcon(name, assetId)
-    if name and assetId then
-        BuiltInIcons[tostring(name)] = tostring(assetId)
-    end
-end
-
-local function ResolveSmartAssetUri(rawVal)
-    if rawVal == nil then return nil, false end
+local function ResolveAssetUri(rawVal)
+    if rawVal == nil then return nil end
     local strVal = tostring(rawVal):gsub("^%s+", ""):gsub("%s+$", "")
-    if strVal == "" then return nil, false end
+    if strVal == "" then return nil end
 
-    local mapped = BuiltInIcons[strVal] or BuiltInIcons[string.lower(strVal)]
-    if mapped then
-        strVal = tostring(mapped)
+    if string.find(strVal, "rbxthumb://", 1, true) or string.find(strVal, "rbxassetid://", 1, true) or string.find(strVal, "rbxasset://", 1, true) then
+        return strVal
     end
 
-    if string.find(strVal, "rbxthumb://", 1, true) or string.find(strVal, "https?://") or string.find(strVal, "rbxasset://", 1, true) then
-        return strVal, true
+    local numId = strVal:match("^(%d+)$")
+    if numId then
+        return "rbxassetid://" .. numId
     end
 
-    local assetNum = strVal:match("^rbxassetid://(%d+)$") or strVal:match("^(%d+)$")
-    if assetNum then
-        return "rbxthumb://type=Asset&id=" .. assetNum .. "&w=420&h=420", true
-    end
-
-    if string.find(strVal, "rbxassetid://", 1, true) then
-        return strVal, true
-    end
-
-    return strVal, false
+    return nil
 end
 
 local function CreateIcon(parent, iconValue, size, pos, zindex, customColor)
-    local resolved, isAsset = ResolveSmartAssetUri(iconValue)
+    local resolved = ResolveAssetUri(iconValue)
     if not resolved then return nil end
 
-    if isAsset then
-        local img = Instance.new("ImageLabel")
-        img.Size = UDim2.new(0, size, 0, size)
-        img.Position = pos
-        img.BackgroundTransparency = 1
-        img.BorderSizePixel = 0
-        img.ImageTransparency = 0
-        img.Image = resolved
-        img.ImageColor3 = customColor or Color3.fromRGB(255, 255, 255)
-        img.ScaleType = Enum.ScaleType.Crop
-        img.ResampleMode = Enum.ResamplerMode.Default
-        img.ZIndex = zindex or 10
-        img.Parent = parent
-        Instance.new("UICorner", img).CornerRadius = UDim.new(1, 0)
-        Instance.new("UIAspectRatioConstraint", img).AspectRatio = 1
-        return img
-    else
-        local lbl = Instance.new("TextLabel")
-        lbl.Size = UDim2.new(0, size, 0, size)
-        lbl.Position = pos
-        lbl.BackgroundTransparency = 1
-        lbl.Text = resolved
-        lbl.TextColor3 = customColor or Color3.fromRGB(255, 255, 255)
-        lbl.Font = Enum.Font.GothamBold
-        lbl.TextSize = math.max(12, size - 2)
-        lbl.ZIndex = zindex or 10
-        lbl.Parent = parent
-        Instance.new("UICorner", lbl).CornerRadius = UDim.new(1, 0)
-        return lbl
-    end
+    local img = Instance.new("ImageLabel")
+    img.Size = UDim2.new(0, size, 0, size)
+    img.Position = pos
+    img.BackgroundTransparency = 1
+    img.BorderSizePixel = 0
+    img.ImageTransparency = 0
+    img.Image = resolved
+    img.ImageColor3 = customColor or Color3.fromRGB(255, 255, 255)
+    img.ScaleType = Enum.ScaleType.Fit
+    img.ResampleMode = Enum.ResamplerMode.Default
+    img.ZIndex = zindex or 10
+    img.Parent = parent
+    return img
 end
 
 local function BuildOptionIconBadge(parent, iconValue, posX, posY, zindex)
-    local resolved, isAsset = ResolveSmartAssetUri(iconValue)
+    local resolved = ResolveAssetUri(iconValue)
     if not resolved then return nil end
 
     local badge = Instance.new("Frame")
@@ -769,31 +725,21 @@ local function BuildOptionIconBadge(parent, iconValue, posX, posY, zindex)
     badge.BorderSizePixel = 0
     badge.ZIndex = zindex or 4
     badge.Parent = parent
-    Instance.new("UICorner", badge).CornerRadius = UDim.new(1, 0)
 
-    if isAsset then
-        local img = Instance.new("ImageLabel")
-        img.Size = UDim2.new(0, 18, 0, 18)
-        img.Position = UDim2.new(0.5, -9, 0.5, -9)
-        img.BackgroundTransparency = 1
-        img.BorderSizePixel = 0
-        img.Image = resolved
-        img.ImageColor3 = Color3.fromRGB(255, 255, 255)
-        img.ScaleType = Enum.ScaleType.Crop
-        img.ZIndex = (zindex or 4) + 1
-        img.Parent = badge
+    local isAvatar = string.find(resolved, "AvatarHeadShot", 1, true) ~= nil
+
+    local img = Instance.new("ImageLabel")
+    img.Size = UDim2.new(0, 18, 0, 18)
+    img.Position = UDim2.new(0.5, -9, 0.5, -9)
+    img.BackgroundTransparency = 1
+    img.BorderSizePixel = 0
+    img.Image = resolved
+    img.ImageColor3 = Color3.fromRGB(255, 255, 255)
+    img.ScaleType = isAvatar and Enum.ScaleType.Crop or Enum.ScaleType.Fit
+    img.ZIndex = (zindex or 4) + 1
+    img.Parent = badge
+    if isAvatar then
         Instance.new("UICorner", img).CornerRadius = UDim.new(1, 0)
-        Instance.new("UIAspectRatioConstraint", img).AspectRatio = 1
-    else
-        local lbl = Instance.new("TextLabel")
-        lbl.Size = UDim2.new(1, 0, 1, 0)
-        lbl.BackgroundTransparency = 1
-        lbl.Text = resolved
-        lbl.TextColor3 = Color3.fromRGB(255, 255, 255)
-        lbl.Font = Enum.Font.GothamBold
-        lbl.TextSize = 12
-        lbl.ZIndex = (zindex or 4) + 1
-        lbl.Parent = badge
     end
     return badge
 end
@@ -1176,7 +1122,7 @@ function TryxzLib:Banner(bCfg)
     Instance.new("UICorner", IconOrb).CornerRadius = UDim.new(1, 0)
     ApplyAccentGradient(IconOrb, 45)
 
-    CreateIcon(IconOrb, bCfg.Icon or "main", 20, UDim2.new(0.5, -10, 0.5, -10), 57)
+    CreateIcon(IconOrb, bCfg.Icon, 18, UDim2.new(0.5, -9, 0.5, -9), 57)
 
     local Lbl = Instance.new("TextLabel")
     Lbl.Size = UDim2.new(1, -46, 1, -3)
@@ -1301,14 +1247,14 @@ function TryxzLib:Notify(config)
     IconOrb.BackgroundColor3 = Theme.Element
     IconOrb.ZIndex = 47
     IconOrb.Parent = NotifFrame
-    Instance.new("UICorner", IconOrb).CornerRadius = UDim.new(1, 0)
+    Instance.new("UICorner", IconOrb).CornerRadius = UDim.new(0, 10)
 
     local OrbStroke = Instance.new("UIStroke", IconOrb)
     OrbStroke.Color = Color3.new(1, 1, 1)
     OrbStroke.Thickness = 1.2
     ApplyAccentGradient(OrbStroke, 45)
 
-    CreateIcon(IconOrb, config.Icon or "main", 26, UDim2.new(0.5, -13, 0.5, -13), 48, Color3.fromRGB(255, 255, 255))
+    CreateIcon(IconOrb, config.Icon, 22, UDim2.new(0.5, -11, 0.5, -11), 48, Color3.fromRGB(255, 255, 255))
 
     local TitleLbl = Instance.new("TextLabel")
     TitleLbl.Size = UDim2.new(1, -92, 0, 17)
@@ -1489,7 +1435,7 @@ function TryxzLib:Dialog(config)
     HeaderRow.ZIndex = 54
     HeaderRow.Parent = Inner
 
-    local hasIcon = config.Icon ~= nil and tostring(config.Icon) ~= ""
+    local hasIcon = ResolveAssetUri(config.Icon) ~= nil
     if hasIcon then CreateIcon(HeaderRow, config.Icon, 22, UDim2.new(0, 0, 0.5, -11), 55, Color3.fromRGB(255, 255, 255)) end
 
     local TitleLbl = Instance.new("TextLabel")
@@ -1657,20 +1603,11 @@ local function BuildKeySystem(KeyConfig, Cfg, TriggerHaptic, WriteConfigFile, On
     CloseKeyBtn.BorderSizePixel = 0
     CloseKeyBtn.Text = "X"
     CloseKeyBtn.TextColor3 = Theme.Error
-    CloseKeyBtn.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
-    CloseKeyBtn.TextStrokeTransparency = 0.65
     CloseKeyBtn.Font = Enum.Font.GothamBlack
     CloseKeyBtn.TextSize = 15
     CloseKeyBtn.AutoButtonColor = false
     CloseKeyBtn.ZIndex = 18
     CloseKeyBtn.Parent = KeyBox
-
-    CloseKeyBtn.MouseEnter:Connect(function()
-        Tween(CloseKeyBtn, Tweens.Fast, {TextColor3 = Theme.ErrorGlow, TextSize = 17})
-    end)
-    CloseKeyBtn.MouseLeave:Connect(function()
-        Tween(CloseKeyBtn, Tweens.Fast, {TextColor3 = Theme.Error, TextSize = 15})
-    end)
 
     CloseKeyBtn.MouseButton1Click:Connect(function()
         TriggerHaptic(0.35)
@@ -1698,19 +1635,22 @@ local function BuildKeySystem(KeyConfig, Cfg, TriggerHaptic, WriteConfigFile, On
     KLayout.Padding = UDim.new(0, 7)
     KLayout.SortOrder = Enum.SortOrder.LayoutOrder
 
-    local IconBadge = Instance.new("Frame")
-    IconBadge.LayoutOrder = 1
-    IconBadge.Size = UDim2.new(0, 44, 0, 44)
-    IconBadge.BackgroundColor3 = Theme.Element
-    IconBadge.ZIndex = 13
-    IconBadge.Parent = KInner
-    Instance.new("UICorner", IconBadge).CornerRadius = UDim.new(1, 0)
-    local IBStroke = Instance.new("UIStroke", IconBadge)
-    IBStroke.Color = Color3.new(1, 1, 1)
-    IBStroke.Thickness = 1.4
-    ApplyAccentGradient(IBStroke, 0, true)
+    local keyIconRaw = KeyConfig.Icon or Cfg.Icon
+    if ResolveAssetUri(keyIconRaw) then
+        local IconBadge = Instance.new("Frame")
+        IconBadge.LayoutOrder = 1
+        IconBadge.Size = UDim2.new(0, 44, 0, 44)
+        IconBadge.BackgroundColor3 = Theme.Element
+        IconBadge.ZIndex = 13
+        IconBadge.Parent = KInner
+        Instance.new("UICorner", IconBadge).CornerRadius = UDim.new(1, 0)
+        local IBStroke = Instance.new("UIStroke", IconBadge)
+        IBStroke.Color = Color3.new(1, 1, 1)
+        IBStroke.Thickness = 1.4
+        ApplyAccentGradient(IBStroke, 0, true)
 
-    CreateIcon(IconBadge, KeyConfig.Icon or Cfg.Icon or "main", 34, UDim2.new(0.5, -17, 0.5, -17), 15, Color3.fromRGB(255, 255, 255))
+        CreateIcon(IconBadge, keyIconRaw, 26, UDim2.new(0.5, -13, 0.5, -13), 15, Color3.fromRGB(255, 255, 255))
+    end
 
     local KTitleLbl = Instance.new("TextLabel")
     KTitleLbl.LayoutOrder = 2
@@ -1965,8 +1905,7 @@ local function BuildKeySystem(KeyConfig, Cfg, TriggerHaptic, WriteConfigFile, On
                 WriteConfigFile()
             end
             AccLbl.Text = "Access Granted!"
-            AccArrow.Visible = false
-            CreateIcon(AccBadge, "check", 18, UDim2.new(0.5, -9, 0.5, -9), 17, Color3.fromRGB(255, 255, 255))
+            AccArrow.Text = "✓"
             Tween(InputStroke, Tweens.Fast, {Color = Theme.Success})
             task.wait(0.35)
             local closeK = Tween(KScale, Tweens.Smooth, {Scale = 0})
@@ -2059,7 +1998,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
     function API:AddSection(text, icon)
         local secText = type(text) == "table" and (text.Title or text.Name or "Section") or tostring(text or "Section")
         local secIcon = type(text) == "table" and text.Icon or icon
-        local hasIcon = secIcon ~= nil and tostring(secIcon) ~= ""
+        local hasIcon = ResolveAssetUri(secIcon) ~= nil
 
         local SecFrame = Instance.new("Frame")
         SecFrame.LayoutOrder = NextOrder()
@@ -2180,7 +2119,8 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
     -- 3. LABEL
     function API:AddLabel(text, icon)
         local lblText = type(text) == "table" and (text.Text or "Label") or tostring(text or "Label")
-        local lblIcon = type(text) == "table" and text.Icon or icon or "main"
+        local lblIcon = type(text) == "table" and text.Icon or icon
+        local hasIcon = ResolveAssetUri(lblIcon) ~= nil
 
         local LblFrame = Instance.new("Frame")
         LblFrame.LayoutOrder = NextOrder()
@@ -2207,11 +2147,15 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
         Instance.new("UICorner", LeftStripe).CornerRadius = UDim.new(1, 0)
         ApplyAccentGradient(LeftStripe, 90)
 
-        CreateIcon(LblFrame, lblIcon, 19, UDim2.new(0, 13, 0.5, -9.5), 3, Color3.fromRGB(255, 255, 255))
+        local textX = 14
+        if hasIcon then
+            CreateIcon(LblFrame, lblIcon, 19, UDim2.new(0, 13, 0.5, -9.5), 3, Color3.fromRGB(255, 255, 255))
+            textX = 38
+        end
 
         local Lbl = Instance.new("TextLabel")
-        Lbl.Size = UDim2.new(1, -82, 1, 0)
-        Lbl.Position = UDim2.new(0, 38, 0, 0)
+        Lbl.Size = UDim2.new(1, -(textX + 44), 1, 0)
+        Lbl.Position = UDim2.new(0, textX, 0, 0)
         Lbl.BackgroundTransparency = 1
         Lbl.Text = lblText
         Lbl.TextColor3 = Theme.Text
@@ -2242,7 +2186,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
 
     -- 4. PARAGRAPH
     function API:AddParagraph(pCfg)
-        local hasIcon = pCfg.Icon ~= nil and tostring(pCfg.Icon) ~= ""
+        local hasIcon = ResolveAssetUri(pCfg.Icon) ~= nil
 
         local ParaFrame = Instance.new("Frame")
         ParaFrame.LayoutOrder = NextOrder()
@@ -2411,7 +2355,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
         local Callback = bCfg.Callback or function() end
         local CooldownTime = bCfg.Cooldown or 0
         local OnCooldown = false
-        local hasIcon = bCfg.Icon ~= nil and tostring(bCfg.Icon) ~= ""
+        local hasIcon = ResolveAssetUri(bCfg.Icon) ~= nil
 
         local Btn = Instance.new("TextButton")
         Btn.LayoutOrder = NextOrder()
@@ -2543,7 +2487,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
 
         local gap = 6
         for idx, bCfg in ipairs(buttonsList) do
-            local hasIcon = bCfg.Icon ~= nil and tostring(bCfg.Icon) ~= ""
+            local hasIcon = ResolveAssetUri(bCfg.Icon) ~= nil
             local wScale = 1 / count
             local wOffset = -((count - 1) * gap) / count
             local xOffset = (idx - 1) * gap
@@ -2610,7 +2554,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
         local Flag = tCfg.Flag
         local StateVal = tCfg.Default or false
         local Callback = tCfg.Callback or function() end
-        local hasIcon = tCfg.Icon ~= nil and tostring(tCfg.Icon) ~= ""
+        local hasIcon = ResolveAssetUri(tCfg.Icon) ~= nil
 
         if Cfg.SaveEnabled and Flag and Cfg.SavedData[Flag] ~= nil then
             StateVal = Cfg.SavedData[Flag]
@@ -3052,7 +2996,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
         local Placeholder = iCfg.Placeholder or "Type here..."
         local Numeric = iCfg.Numeric or false
         local Callback = iCfg.Callback or function() end
-        local hasIcon = iCfg.Icon ~= nil and tostring(iCfg.Icon) ~= ""
+        local hasIcon = ResolveAssetUri(iCfg.Icon) ~= nil
 
         if Cfg.SaveEnabled and Flag and Cfg.SavedData[Flag] ~= nil then
             Default = tostring(Cfg.SavedData[Flag])
@@ -3172,7 +3116,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
         local CurrentKey = kCfg.Default or Enum.KeyCode.F
         local Callback = kCfg.Callback or function() end
         local Listening = false
-        local hasIcon = kCfg.Icon ~= nil and tostring(kCfg.Icon) ~= ""
+        local hasIcon = ResolveAssetUri(kCfg.Icon) ~= nil
 
         if Cfg.SaveEnabled and Flag and Cfg.SavedData[Flag] ~= nil then
             local savedName = tostring(Cfg.SavedData[Flag])
@@ -3279,7 +3223,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
         local Callback = cCfg.Callback or function() end
         local Open = false
         local RainbowMode = false
-        local hasIcon = cCfg.Icon ~= nil and tostring(cCfg.Icon) ~= ""
+        local hasIcon = ResolveAssetUri(cCfg.Icon) ~= nil
 
         if Cfg.SaveEnabled and Flag and type(Cfg.SavedData[Flag]) == "table" and #Cfg.SavedData[Flag] == 3 then
             local c = Cfg.SavedData[Flag]
@@ -3541,7 +3485,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
         local Default = dCfg.Default or Options[1] or "Select"
         local Callback = dCfg.Callback or function() end
         local Searchable = dCfg.Searchable == true or #Options > 7
-        local hasIcon = dCfg.Icon ~= nil and tostring(dCfg.Icon) ~= ""
+        local hasIcon = ResolveAssetUri(dCfg.Icon) ~= nil
         local Open = false
 
         if Cfg.SaveEnabled and Flag and Cfg.SavedData[Flag] ~= nil then Default = Cfg.SavedData[Flag] end
@@ -3785,7 +3729,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
         local initNames, initIcons = GatherPlayers()
         local drop = API:AddDropdown({
             Name = pCfg.Name or "Select Player",
-            Icon = pCfg.Icon or "user",
+            Icon = pCfg.Icon,
             Flag = pCfg.Flag,
             Options = initNames,
             OptionIcons = initIcons,
@@ -3812,7 +3756,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
         local OptIcons = mCfg.OptionIcons or {}
         local Selected = {}
         local Callback = mCfg.Callback or function() end
-        local hasIcon = mCfg.Icon ~= nil and tostring(mCfg.Icon) ~= ""
+        local hasIcon = ResolveAssetUri(mCfg.Icon) ~= nil
         local Open = false
 
         if Cfg.SaveEnabled and Flag and type(Cfg.SavedData[Flag]) == "table" then
@@ -3959,20 +3903,24 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
             OptTxt.ZIndex = 3
             OptTxt.Parent = OptBtn
 
-            local CheckIcon = CreateIcon(OptBtn, "check", 16, UDim2.new(1, -22, 0.5, -8), 4, Color3.fromRGB(255, 255, 255))
-            if CheckIcon then
-                CheckIcon.Visible = Selected[opt] == true
-                OptChecks[opt] = CheckIcon
-            end
+            local CheckDot = Instance.new("TextLabel")
+            CheckDot.Size = UDim2.new(0, 18, 1, 0)
+            CheckDot.Position = UDim2.new(1, -22, 0, 0)
+            CheckDot.BackgroundTransparency = 1
+            CheckDot.Text = Selected[opt] and "✓" or ""
+            CheckDot.TextColor3 = Color3.fromRGB(255, 255, 255)
+            CheckDot.Font = Enum.Font.GothamBlack
+            CheckDot.TextSize = 11
+            CheckDot.ZIndex = 3
+            CheckDot.Parent = OptBtn
+            OptChecks[opt] = CheckDot
 
             OptBtn.MouseButton1Click:Connect(function()
                 SpawnRipple(OptBtn)
                 TriggerHaptic(0.25)
                 TryxzLib:PlaySound("Toggle")
                 Selected[opt] = not Selected[opt]
-                if OptChecks[opt] then
-                    OptChecks[opt].Visible = Selected[opt] == true
-                end
+                CheckDot.Text = Selected[opt] and "✓" or ""
                 Tween(OptBtn, Tweens.Fast, {BackgroundColor3 = Selected[opt] and Theme.Accent or Theme.Background})
                 Tween(OptTxt, Tweens.Fast, {TextColor3 = Selected[opt] and Color3.fromRGB(255, 255, 255) or Theme.SubText})
                 UpdateSummary(true)
@@ -3990,7 +3938,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
             for opt, btn in pairs(OptButtons) do
                 btn.BackgroundColor3 = Selected[opt] and Theme.Accent or Theme.Background
                 if OptChecks[opt] then
-                    OptChecks[opt].Visible = Selected[opt] == true
+                    OptChecks[opt].Text = Selected[opt] and "✓" or ""
                 end
             end
             UpdateSummary(not skipWrite)
@@ -4161,7 +4109,7 @@ function TryxzLib:CreateWindow(config)
     local Cfg = {
         Title = config.Title or "TryxzLib",
         Subtitle = config.Subtitle or "",
-        Icon = config.Icon or "user",
+        Icon = config.Icon,
         Profile = config.Profile ~= false,
         Stats = config.Stats ~= false,
         SearchBar = config.SearchBar ~= false,
@@ -4515,10 +4463,10 @@ function TryxzLib:CreateWindow(config)
     TopDivider.Parent = Topbar
     BindTheme(TopDivider, "BackgroundColor3", "Divider")
 
-    local hasWinIcon = Cfg.Icon ~= nil and tostring(Cfg.Icon) ~= ""
-    if hasWinIcon then CreateIcon(Topbar, Cfg.Icon, 28, UDim2.new(0, 12, 0.5, -14), 6, Color3.fromRGB(255, 255, 255)) end
+    local hasWinIcon = ResolveAssetUri(Cfg.Icon) ~= nil
+    if hasWinIcon then CreateIcon(Topbar, Cfg.Icon, 24, UDim2.new(0, 13, 0.5, -12), 6, Color3.fromRGB(255, 255, 255)) end
 
-    local textStartX = hasWinIcon and 46 or 16
+    local textStartX = hasWinIcon and 44 or 16
     local rightReserved = Cfg.Stats and 204 or 104
 
     local TitleLabel = Instance.new("TextLabel")
@@ -4570,15 +4518,16 @@ function TryxzLib:CreateWindow(config)
     SettingsBtn.Size = UDim2.new(0, 24, 0, 24)
     SettingsBtn.Position = UDim2.new(1, -64, 0.5, -12)
     SettingsBtn.BackgroundColor3 = Theme.Element
-    SettingsBtn.Text = ""
+    SettingsBtn.Text = "⚙"
+    SettingsBtn.TextColor3 = Theme.Text
+    SettingsBtn.Font = Enum.Font.GothamBold
+    SettingsBtn.TextSize = 12
     SettingsBtn.AutoButtonColor = false
     SettingsBtn.ZIndex = 6
     SettingsBtn.Parent = Topbar
     Instance.new("UICorner", SettingsBtn).CornerRadius = UDim.new(1, 0)
     BindAccent(SettingsBtn, "BackgroundColor3", function() return State.SettingsOpen end)
     BindTheme(SettingsBtn, "BackgroundColor3", "Element", function() return not State.SettingsOpen end)
-
-    CreateIcon(SettingsBtn, "settings", 16, UDim2.new(0.5, -8, 0.5, -8), 7, Color3.fromRGB(255, 255, 255))
 
     local CollapseUIBtn = Instance.new("TextButton")
     CollapseUIBtn.Size = UDim2.new(0, 26, 0, 24)
@@ -4976,7 +4925,7 @@ function TryxzLib:CreateWindow(config)
     EmblemBadge.BackgroundColor3 = Theme.Background
     EmblemBadge.ZIndex = 13
     EmblemBadge.Parent = ArchitectCreditsCard
-    Instance.new("UICorner", EmblemBadge).CornerRadius = UDim.new(1, 0)
+    Instance.new("UICorner", EmblemBadge).CornerRadius = UDim.new(0, 12)
 
     local EmblemStroke = Instance.new("UIStroke", EmblemBadge)
     EmblemStroke.Color = Color3.new(1, 1, 1)
@@ -4989,7 +4938,7 @@ function TryxzLib:CreateWindow(config)
     }
     table.insert(AnimatedGradientBorders, EmblemGrad)
 
-    CreateIcon(EmblemBadge, Cfg.Icon or "user", 36, UDim2.new(0.5, -18, 0.5, -18), 15, Color3.fromRGB(255, 255, 255))
+    CreateIcon(EmblemBadge, Cfg.Icon or 10734950309, 24, UDim2.new(0.5, -12, 0.5, -12), 15, GoldBright)
 
     local RolePill = Instance.new("Frame")
     RolePill.Size = UDim2.new(0, 74, 0, 17)
@@ -5869,7 +5818,7 @@ function TryxzLib:CreateWindow(config)
         Window.TabOrder += 1
         local tabText = type(name) == "table" and tostring(name.Name or name.Title or "Tab") or tostring(name or "Tab")
         local tabIcon = type(name) == "table" and (name.Icon or icon) or icon
-        local hasIcon = tabIcon ~= nil and tostring(tabIcon) ~= ""
+        local hasIcon = ResolveAssetUri(tabIcon) ~= nil
         local isLongName = #tabText > 16
 
         if isLongName and Cfg.SideW < 185 then
