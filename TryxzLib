@@ -29,10 +29,12 @@ local Tweens = {
 -- BUILT-IN NAMED ICON REGISTRY
 -- ==========================================
 local BuiltInIcons = {
-    ["main"] = "72765575990742",
-    ["user"] = "128089003610133",
-    ["X"] = "95188358607180",
-    ["check"] = "134532075926500"
+    ["main"] = "84765292939549",
+    ["settings"] = "74068117822325",
+    ["check"] = "79193673706870",
+    ["x"] = "116816705194558",
+    ["X"] = "116816705194558",
+    ["user"] = "128089003610133"
 }
 
 -- ==========================================
@@ -686,7 +688,7 @@ function TryxzLib:PlaySound(soundOrType, customVolume)
 end
 
 -- ==========================================
--- SMART ICON RESOLVER & RENDERER ("main", "user", "X", "check" + Numeric IDs)
+-- SMART ICON RESOLVER & CRISP RENDERER
 -- ==========================================
 function TryxzLib:RegisterIcon(name, assetId)
     if name and assetId then
@@ -710,10 +712,8 @@ local function ResolveSmartAssetUri(rawVal)
 
     local assetNum = strVal:match("^rbxassetid://(%d+)$") or strVal:match("^(%d+)$")
     if assetNum then
-        if #assetNum >= 12 then
-            return "rbxthumb://type=Asset&id=" .. assetNum .. "&w=150&h=150", true
-        end
-        return "rbxassetid://" .. assetNum, true
+        -- Usa rbxthumb HD 420x420 para que cualquier ID (Decal o Image) cargue limpio y nítido sin bordes cuadrados
+        return "rbxthumb://type=Asset&id=" .. assetNum .. "&w=420&h=420", true
     end
 
     if string.find(strVal, "rbxassetid://", 1, true) then
@@ -732,10 +732,12 @@ local function CreateIcon(parent, iconValue, size, pos, zindex, customColor)
         img.Size = UDim2.new(0, size, 0, size)
         img.Position = pos
         img.BackgroundTransparency = 1
+        img.BorderSizePixel = 0
         img.ImageTransparency = 0
         img.Image = resolved
-        img.ImageColor3 = customColor or Color3.fromRGB(245, 245, 250)
+        img.ImageColor3 = customColor or Color3.fromRGB(255, 255, 255)
         img.ScaleType = Enum.ScaleType.Fit
+        img.ResampleMode = Enum.ResamplerMode.Default
         img.ZIndex = zindex or 10
         img.Parent = parent
         return img
@@ -745,9 +747,9 @@ local function CreateIcon(parent, iconValue, size, pos, zindex, customColor)
         lbl.Position = pos
         lbl.BackgroundTransparency = 1
         lbl.Text = resolved
-        lbl.TextColor3 = customColor or Color3.fromRGB(245, 245, 250)
+        lbl.TextColor3 = customColor or Color3.fromRGB(255, 255, 255)
         lbl.Font = Enum.Font.GothamBold
-        lbl.TextSize = math.max(11, size - 2)
+        lbl.TextSize = math.max(12, size - 2)
         lbl.ZIndex = zindex or 10
         lbl.Parent = parent
         return lbl
@@ -759,34 +761,32 @@ local function BuildOptionIconBadge(parent, iconValue, posX, posY, zindex)
     if not resolved then return nil end
 
     local badge = Instance.new("Frame")
-    badge.Size = UDim2.new(0, 18, 0, 18)
-    badge.Position = UDim2.new(0, posX, 0.5, posY or -9)
-    badge.BackgroundColor3 = Theme.Element
-    badge.BackgroundTransparency = 0.2
+    badge.Size = UDim2.new(0, 20, 0, 20)
+    badge.Position = UDim2.new(0, posX, 0.5, posY or -10)
+    badge.BackgroundTransparency = 1
     badge.BorderSizePixel = 0
     badge.ZIndex = zindex or 4
     badge.Parent = parent
-    Instance.new("UICorner", badge).CornerRadius = UDim.new(0, 6)
 
     if isAsset then
         local img = Instance.new("ImageLabel")
-        img.Size = UDim2.new(0, 14, 0, 14)
-        img.Position = UDim2.new(0.5, -7, 0.5, -7)
+        img.Size = UDim2.new(0, 18, 0, 18)
+        img.Position = UDim2.new(0.5, -9, 0.5, -9)
         img.BackgroundTransparency = 1
+        img.BorderSizePixel = 0
         img.Image = resolved
-        img.ImageColor3 = Color3.fromRGB(245, 245, 250)
+        img.ImageColor3 = Color3.fromRGB(255, 255, 255)
         img.ScaleType = Enum.ScaleType.Fit
         img.ZIndex = (zindex or 4) + 1
         img.Parent = badge
-        Instance.new("UICorner", img).CornerRadius = UDim.new(0, 4)
     else
         local lbl = Instance.new("TextLabel")
         lbl.Size = UDim2.new(1, 0, 1, 0)
         lbl.BackgroundTransparency = 1
         lbl.Text = resolved
-        lbl.TextColor3 = Color3.fromRGB(245, 245, 250)
+        lbl.TextColor3 = Color3.fromRGB(255, 255, 255)
         lbl.Font = Enum.Font.GothamBold
-        lbl.TextSize = 11
+        lbl.TextSize = 12
         lbl.ZIndex = (zindex or 4) + 1
         lbl.Parent = badge
     end
@@ -1146,7 +1146,7 @@ function TryxzLib:Banner(bCfg)
     TryxzLib:PlaySound(bCfg.Sound or "Notify")
 
     local Bar = Instance.new("Frame")
-    Bar.Size = UDim2.new(0, 0, 0, 34)
+    Bar.Size = UDim2.new(0, 0, 0, 36)
     Bar.Position = UDim2.new(0.5, 0, 0, 12)
     Bar.AnchorPoint = Vector2.new(0.5, 0)
     Bar.BackgroundColor3 = Theme.Sidebar
@@ -1163,19 +1163,19 @@ function TryxzLib:Banner(bCfg)
     AttachShimmer(Bar, 2.2)
 
     local IconOrb = Instance.new("Frame")
-    IconOrb.Size = UDim2.new(0, 22, 0, 22)
-    IconOrb.Position = UDim2.new(0, 7, 0.5, -11)
+    IconOrb.Size = UDim2.new(0, 24, 0, 24)
+    IconOrb.Position = UDim2.new(0, 7, 0.5, -12)
     IconOrb.BackgroundColor3 = Color3.new(1, 1, 1)
     IconOrb.ZIndex = 56
     IconOrb.Parent = Bar
     Instance.new("UICorner", IconOrb).CornerRadius = UDim.new(1, 0)
     ApplyAccentGradient(IconOrb, 45)
 
-    CreateIcon(IconOrb, bCfg.Icon or "main", 13, UDim2.new(0.5, -6.5, 0.5, -6.5), 57)
+    CreateIcon(IconOrb, bCfg.Icon or "main", 18, UDim2.new(0.5, -9, 0.5, -9), 57)
 
     local Lbl = Instance.new("TextLabel")
-    Lbl.Size = UDim2.new(1, -44, 1, -3)
-    Lbl.Position = UDim2.new(0, 35, 0, 0)
+    Lbl.Size = UDim2.new(1, -46, 1, -3)
+    Lbl.Position = UDim2.new(0, 37, 0, 0)
     Lbl.BackgroundTransparency = 1
     Lbl.Text = text
     Lbl.TextColor3 = Theme.Text
@@ -1197,12 +1197,12 @@ function TryxzLib:Banner(bCfg)
     Instance.new("UICorner", LifeBar).CornerRadius = UDim.new(1, 0)
     ApplyAccentGradient(LifeBar, 0)
 
-    local targetW = math.clamp(#text * 7 + 62, 200, 440)
-    Tween(Bar, Tweens.Bounce, {Size = UDim2.new(0, targetW, 0, 34)})
+    local targetW = math.clamp(#text * 7 + 64, 200, 440)
+    Tween(Bar, Tweens.Bounce, {Size = UDim2.new(0, targetW, 0, 36)})
     Tween(LifeBar, TweenInfo.new(dur, Enum.EasingStyle.Linear), {Size = UDim2.new(0, 0, 0, 2)})
 
     task.delay(dur, function()
-        local t = Tween(Bar, Tweens.Fast, {Size = UDim2.new(0, 0, 0, 34)})
+        local t = Tween(Bar, Tweens.Fast, {Size = UDim2.new(0, 0, 0, 36)})
         t.Completed:Wait()
         Bar:Destroy()
     end)
@@ -1272,7 +1272,7 @@ function TryxzLib:Notify(config)
     TryxzLib:PlaySound(config.Sound or "Notify")
 
     local hasActions = type(Actions) == "table" and #Actions > 0
-    local targetH = hasActions and 94 or 68
+    local targetH = hasActions and 96 or 70
 
     local NotifFrame = Instance.new("Frame")
     NotifFrame.Size = UDim2.new(1, 0, 0, 0)
@@ -1291,23 +1291,23 @@ function TryxzLib:Notify(config)
     AttachShimmer(NotifFrame, 3.0)
 
     local IconOrb = Instance.new("Frame")
-    IconOrb.Size = UDim2.new(0, 28, 0, 28)
+    IconOrb.Size = UDim2.new(0, 32, 0, 32)
     IconOrb.Position = UDim2.new(0, 10, 0, 10)
     IconOrb.BackgroundColor3 = Theme.Element
     IconOrb.ZIndex = 47
     IconOrb.Parent = NotifFrame
-    Instance.new("UICorner", IconOrb).CornerRadius = UDim.new(0, 9)
+    Instance.new("UICorner", IconOrb).CornerRadius = UDim.new(0, 10)
 
     local OrbStroke = Instance.new("UIStroke", IconOrb)
     OrbStroke.Color = Color3.new(1, 1, 1)
     OrbStroke.Thickness = 1.2
     ApplyAccentGradient(OrbStroke, 45)
 
-    CreateIcon(IconOrb, config.Icon or "main", 15, UDim2.new(0.5, -7.5, 0.5, -7.5), 48, Theme.Accent)
+    CreateIcon(IconOrb, config.Icon or "main", 22, UDim2.new(0.5, -11, 0.5, -11), 48, Color3.fromRGB(255, 255, 255))
 
     local TitleLbl = Instance.new("TextLabel")
-    TitleLbl.Size = UDim2.new(1, -88, 0, 17)
-    TitleLbl.Position = UDim2.new(0, 45, 0, 8)
+    TitleLbl.Size = UDim2.new(1, -92, 0, 17)
+    TitleLbl.Position = UDim2.new(0, 48, 0, 8)
     TitleLbl.BackgroundTransparency = 1
     TitleLbl.Text = Title
     TitleLbl.TextColor3 = Theme.Text
@@ -1331,8 +1331,8 @@ function TryxzLib:Notify(config)
     Instance.new("UICorner", TimeTag).CornerRadius = UDim.new(1, 0)
 
     local BodyLbl = Instance.new("TextLabel")
-    BodyLbl.Size = UDim2.new(1, -55, 0, 30)
-    BodyLbl.Position = UDim2.new(0, 45, 0, 26)
+    BodyLbl.Size = UDim2.new(1, -58, 0, 30)
+    BodyLbl.Position = UDim2.new(0, 48, 0, 26)
     BodyLbl.BackgroundTransparency = 1
     BodyLbl.Text = Text
     BodyLbl.TextColor3 = Theme.SubText
@@ -1358,7 +1358,7 @@ function TryxzLib:Notify(config)
     if hasActions then
         local ActRow = Instance.new("Frame")
         ActRow.Size = UDim2.new(1, -20, 0, 22)
-        ActRow.Position = UDim2.new(0, 10, 0, 62)
+        ActRow.Position = UDim2.new(0, 10, 0, 64)
         ActRow.BackgroundTransparency = 1
         ActRow.ZIndex = 47
         ActRow.Parent = NotifFrame
@@ -1479,17 +1479,17 @@ function TryxzLib:Dialog(config)
 
     local HeaderRow = Instance.new("Frame")
     HeaderRow.LayoutOrder = 1
-    HeaderRow.Size = UDim2.new(1, 0, 0, 22)
+    HeaderRow.Size = UDim2.new(1, 0, 0, 24)
     HeaderRow.BackgroundTransparency = 1
     HeaderRow.ZIndex = 54
     HeaderRow.Parent = Inner
 
     local hasIcon = config.Icon ~= nil and tostring(config.Icon) ~= ""
-    if hasIcon then CreateIcon(HeaderRow, config.Icon, 18, UDim2.new(0, 0, 0.5, -9), 55, Theme.Accent) end
+    if hasIcon then CreateIcon(HeaderRow, config.Icon, 22, UDim2.new(0, 0, 0.5, -11), 55, Color3.fromRGB(255, 255, 255)) end
 
     local TitleLbl = Instance.new("TextLabel")
-    TitleLbl.Size = UDim2.new(1, hasIcon and -26 or 0, 1, 0)
-    TitleLbl.Position = UDim2.new(0, hasIcon and 26 or 0, 0, 0)
+    TitleLbl.Size = UDim2.new(1, hasIcon and -30 or 0, 1, 0)
+    TitleLbl.Position = UDim2.new(0, hasIcon and 30 or 0, 0, 0)
     TitleLbl.BackgroundTransparency = 1
     TitleLbl.Text = Title
     TitleLbl.TextColor3 = Theme.Text
@@ -1645,7 +1645,7 @@ local function BuildKeySystem(KeyConfig, Cfg, TriggerHaptic, WriteConfigFile, On
 
     local CloseKeyBtn = Instance.new("TextButton")
     CloseKeyBtn.Name = "CloseKeySystemBtn"
-    CloseKeyBtn.Size = UDim2.new(0, 24, 0, 24)
+    CloseKeyBtn.Size = UDim2.new(0, 26, 0, 26)
     CloseKeyBtn.Position = UDim2.new(1, -12, 0, 12)
     CloseKeyBtn.AnchorPoint = Vector2.new(1, 0)
     CloseKeyBtn.BackgroundColor3 = Theme.Error
@@ -1655,7 +1655,7 @@ local function BuildKeySystem(KeyConfig, Cfg, TriggerHaptic, WriteConfigFile, On
     CloseKeyBtn.Parent = KeyBox
     Instance.new("UICorner", CloseKeyBtn).CornerRadius = UDim.new(1, 0)
 
-    CreateIcon(CloseKeyBtn, "X", 12, UDim2.new(0.5, -6, 0.5, -6), 19, Color3.fromRGB(255, 255, 255))
+    CreateIcon(CloseKeyBtn, "x", 16, UDim2.new(0.5, -8, 0.5, -8), 19, Color3.fromRGB(255, 255, 255))
 
     local RedGlowStroke = Instance.new("UIStroke", CloseKeyBtn)
     RedGlowStroke.Color = Theme.ErrorGlow
@@ -1690,7 +1690,7 @@ local function BuildKeySystem(KeyConfig, Cfg, TriggerHaptic, WriteConfigFile, On
 
     local IconBadge = Instance.new("Frame")
     IconBadge.LayoutOrder = 1
-    IconBadge.Size = UDim2.new(0, 38, 0, 38)
+    IconBadge.Size = UDim2.new(0, 44, 0, 44)
     IconBadge.BackgroundColor3 = Theme.Element
     IconBadge.ZIndex = 13
     IconBadge.Parent = KInner
@@ -1700,7 +1700,7 @@ local function BuildKeySystem(KeyConfig, Cfg, TriggerHaptic, WriteConfigFile, On
     IBStroke.Thickness = 1.4
     ApplyAccentGradient(IBStroke, 0, true)
 
-    CreateIcon(IconBadge, KeyConfig.Icon or Cfg.Icon or "main", 19, UDim2.new(0.5, -9.5, 0.5, -9.5), 15)
+    CreateIcon(IconBadge, KeyConfig.Icon or Cfg.Icon or "main", 26, UDim2.new(0.5, -13, 0.5, -13), 15, Color3.fromRGB(255, 255, 255))
 
     local KTitleLbl = Instance.new("TextLabel")
     KTitleLbl.LayoutOrder = 2
@@ -1956,7 +1956,7 @@ local function BuildKeySystem(KeyConfig, Cfg, TriggerHaptic, WriteConfigFile, On
             end
             AccLbl.Text = "Access Granted!"
             AccArrow.Visible = false
-            CreateIcon(AccBadge, "check", 12, UDim2.new(0.5, -6, 0.5, -6), 17, Color3.fromRGB(255, 255, 255))
+            CreateIcon(AccBadge, "check", 16, UDim2.new(0.5, -8, 0.5, -8), 17, Color3.fromRGB(255, 255, 255))
             Tween(InputStroke, Tweens.Fast, {Color = Theme.Success})
             task.wait(0.35)
             local closeK = Tween(KScale, Tweens.Smooth, {Scale = 0})
@@ -2068,8 +2068,8 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
 
         local textX = 11
         if hasIcon then
-            CreateIcon(SecFrame, secIcon, 14, UDim2.new(0, 10, 0.5, -7), 2, Theme.Accent)
-            textX = 28
+            CreateIcon(SecFrame, secIcon, 18, UDim2.new(0, 10, 0.5, -9), 2, Color3.fromRGB(255, 255, 255))
+            textX = 32
         end
 
         local SecLbl = Instance.new("TextLabel")
@@ -2174,7 +2174,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
 
         local LblFrame = Instance.new("Frame")
         LblFrame.LayoutOrder = NextOrder()
-        LblFrame.Size = UDim2.new(1, 0, 0, 32)
+        LblFrame.Size = UDim2.new(1, 0, 0, 34)
         LblFrame.BackgroundColor3 = Theme.Element
         LblFrame.BackgroundTransparency = 0.25
         LblFrame.Parent = Container
@@ -2197,18 +2197,10 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
         Instance.new("UICorner", LeftStripe).CornerRadius = UDim.new(1, 0)
         ApplyAccentGradient(LeftStripe, 90)
 
-        local IconBox = Instance.new("Frame")
-        IconBox.Size = UDim2.new(0, 20, 0, 20)
-        IconBox.Position = UDim2.new(0, 12, 0.5, -10)
-        IconBox.BackgroundColor3 = Theme.Background
-        IconBox.Parent = LblFrame
-        Instance.new("UICorner", IconBox).CornerRadius = UDim.new(0, 6)
-        BindTheme(IconBox, "BackgroundColor3", "Background")
-
-        CreateIcon(IconBox, lblIcon, 12, UDim2.new(0.5, -6, 0.5, -6), 3, Theme.Accent)
+        CreateIcon(LblFrame, lblIcon, 19, UDim2.new(0, 13, 0.5, -9.5), 3, Color3.fromRGB(255, 255, 255))
 
         local Lbl = Instance.new("TextLabel")
-        Lbl.Size = UDim2.new(1, -80, 1, 0)
+        Lbl.Size = UDim2.new(1, -82, 1, 0)
         Lbl.Position = UDim2.new(0, 38, 0, 0)
         Lbl.BackgroundTransparency = 1
         Lbl.Text = lblText
@@ -2268,18 +2260,12 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
 
         local HeaderRow = Instance.new("Frame")
         HeaderRow.LayoutOrder = 1
-        HeaderRow.Size = UDim2.new(1, 0, 0, 20)
+        HeaderRow.Size = UDim2.new(1, 0, 0, 22)
         HeaderRow.BackgroundTransparency = 1
         HeaderRow.Parent = ParaFrame
 
         if hasIcon then
-            local IconPill = Instance.new("Frame")
-            IconPill.Size = UDim2.new(0, 20, 0, 20)
-            IconPill.BackgroundColor3 = Theme.Background
-            IconPill.Parent = HeaderRow
-            Instance.new("UICorner", IconPill).CornerRadius = UDim.new(0, 6)
-            BindTheme(IconPill, "BackgroundColor3", "Background")
-            CreateIcon(IconPill, pCfg.Icon, 12, UDim2.new(0.5, -6, 0.5, -6), 2, Theme.Accent)
+            CreateIcon(HeaderRow, pCfg.Icon, 19, UDim2.new(0, 0, 0.5, -9.5), 2, Color3.fromRGB(255, 255, 255))
         end
 
         local PTitle = Instance.new("TextLabel")
@@ -2419,7 +2405,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
 
         local Btn = Instance.new("TextButton")
         Btn.LayoutOrder = NextOrder()
-        Btn.Size = UDim2.new(1, 0, 0, 34)
+        Btn.Size = UDim2.new(1, 0, 0, 36)
         Btn.BackgroundColor3 = Theme.Element
         Btn.Text = ""
         Btn.AutoButtonColor = false
@@ -2445,20 +2431,12 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
         BindAccent(CdOverlay, "BackgroundColor3")
 
         if hasIcon then
-            local IconPill = Instance.new("Frame")
-            IconPill.Size = UDim2.new(0, 22, 0, 22)
-            IconPill.Position = UDim2.new(0, 8, 0.5, -11)
-            IconPill.BackgroundColor3 = Theme.Background
-            IconPill.ZIndex = 3
-            IconPill.Parent = Btn
-            Instance.new("UICorner", IconPill).CornerRadius = UDim.new(0, 7)
-            BindTheme(IconPill, "BackgroundColor3", "Background")
-            CreateIcon(IconPill, bCfg.Icon, 13, UDim2.new(0.5, -6.5, 0.5, -6.5), 4, Theme.Accent)
+            CreateIcon(Btn, bCfg.Icon, 20, UDim2.new(0, 10, 0.5, -10), 4, Color3.fromRGB(255, 255, 255))
         end
 
         local Title = Instance.new("TextLabel")
-        Title.Size = UDim2.new(1, hasIcon and -64 or -44, 1, 0)
-        Title.Position = UDim2.new(0, hasIcon and 36 or 12, 0, 0)
+        Title.Size = UDim2.new(1, hasIcon and -66 or -44, 1, 0)
+        Title.Position = UDim2.new(0, hasIcon and 38 or 12, 0, 0)
         Title.BackgroundTransparency = 1
         Title.Text = bCfg.Name or "Button"
         Title.TextColor3 = Theme.Text
@@ -2549,7 +2527,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
         local count = math.clamp(#buttonsList, 1, 4)
         local RowFrame = Instance.new("Frame")
         RowFrame.LayoutOrder = NextOrder()
-        RowFrame.Size = UDim2.new(1, 0, 0, 34)
+        RowFrame.Size = UDim2.new(1, 0, 0, 36)
         RowFrame.BackgroundTransparency = 1
         RowFrame.Parent = Container
 
@@ -2590,12 +2568,12 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
             end
 
             if hasIcon then
-                CreateIcon(SubBtn, bCfg.Icon, 14, UDim2.new(0, 9, 0.5, -7), 4)
+                CreateIcon(SubBtn, bCfg.Icon, 18, UDim2.new(0, 9, 0.5, -9), 4, Color3.fromRGB(255, 255, 255))
             end
 
             local Lbl = Instance.new("TextLabel")
-            Lbl.Size = UDim2.new(1, hasIcon and -28 or -10, 1, 0)
-            Lbl.Position = UDim2.new(0, hasIcon and 26 or 5, 0, 0)
+            Lbl.Size = UDim2.new(1, hasIcon and -32 or -10, 1, 0)
+            Lbl.Position = UDim2.new(0, hasIcon and 30 or 5, 0, 0)
             Lbl.BackgroundTransparency = 1
             Lbl.Text = tostring(bCfg.Name or "Action")
             Lbl.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -2630,7 +2608,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
 
         local ToggleBtn = Instance.new("TextButton")
         ToggleBtn.LayoutOrder = NextOrder()
-        ToggleBtn.Size = UDim2.new(1, 0, 0, 34)
+        ToggleBtn.Size = UDim2.new(1, 0, 0, 36)
         ToggleBtn.BackgroundColor3 = Theme.Element
         ToggleBtn.Text = ""
         ToggleBtn.AutoButtonColor = false
@@ -2648,19 +2626,12 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
         BindAccent(TStroke, "Color", function() return StateVal end)
 
         if hasIcon then
-            local IconPill = Instance.new("Frame")
-            IconPill.Size = UDim2.new(0, 22, 0, 22)
-            IconPill.Position = UDim2.new(0, 8, 0.5, -11)
-            IconPill.BackgroundColor3 = Theme.Background
-            IconPill.Parent = ToggleBtn
-            Instance.new("UICorner", IconPill).CornerRadius = UDim.new(0, 7)
-            BindTheme(IconPill, "BackgroundColor3", "Background")
-            CreateIcon(IconPill, tCfg.Icon, 13, UDim2.new(0.5, -6.5, 0.5, -6.5), 3, Theme.Accent)
+            CreateIcon(ToggleBtn, tCfg.Icon, 20, UDim2.new(0, 10, 0.5, -10), 3, Color3.fromRGB(255, 255, 255))
         end
 
         local Title = Instance.new("TextLabel")
-        Title.Size = UDim2.new(1, hasIcon and -84 or -62, 1, 0)
-        Title.Position = UDim2.new(0, hasIcon and 36 or 12, 0, 0)
+        Title.Size = UDim2.new(1, hasIcon and -86 or -62, 1, 0)
+        Title.Position = UDim2.new(0, hasIcon and 38 or 12, 0, 0)
         Title.BackgroundTransparency = 1
         Title.Text = tCfg.Name or "Toggle"
         Title.TextColor3 = Theme.Text
@@ -3094,17 +3065,10 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
         IStroke.Transparency = 0.5
 
         if hasIcon then
-            local IconPill = Instance.new("Frame")
-            IconPill.Size = UDim2.new(0, 22, 0, 22)
-            IconPill.Position = UDim2.new(0, 8, 0.5, -11)
-            IconPill.BackgroundColor3 = Theme.Background
-            IconPill.Parent = InputFrame
-            Instance.new("UICorner", IconPill).CornerRadius = UDim.new(0, 7)
-            BindTheme(IconPill, "BackgroundColor3", "Background")
-            CreateIcon(IconPill, iCfg.Icon, 13, UDim2.new(0.5, -6.5, 0.5, -6.5), 3, Theme.Accent)
+            CreateIcon(InputFrame, iCfg.Icon, 20, UDim2.new(0, 10, 0.5, -10), 3, Color3.fromRGB(255, 255, 255))
         end
 
-        local titleX = hasIcon and 36 or 12
+        local titleX = hasIcon and 38 or 12
         local Title = Instance.new("TextLabel")
         Title.Size = UDim2.new(0.46, -titleX, 1, 0)
         Title.Position = UDim2.new(0, titleX, 0, 0)
@@ -3209,7 +3173,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
 
         local KeyFrame = Instance.new("Frame")
         KeyFrame.LayoutOrder = NextOrder()
-        KeyFrame.Size = UDim2.new(1, 0, 0, 34)
+        KeyFrame.Size = UDim2.new(1, 0, 0, 36)
         KeyFrame.BackgroundColor3 = Theme.Element
         KeyFrame.ClipsDescendants = true
         KeyFrame.Parent = Container
@@ -3224,19 +3188,12 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
         KStroke.Transparency = 0.5
 
         if hasIcon then
-            local IconPill = Instance.new("Frame")
-            IconPill.Size = UDim2.new(0, 22, 0, 22)
-            IconPill.Position = UDim2.new(0, 8, 0.5, -11)
-            IconPill.BackgroundColor3 = Theme.Background
-            IconPill.Parent = KeyFrame
-            Instance.new("UICorner", IconPill).CornerRadius = UDim.new(0, 7)
-            BindTheme(IconPill, "BackgroundColor3", "Background")
-            CreateIcon(IconPill, kCfg.Icon, 13, UDim2.new(0.5, -6.5, 0.5, -6.5), 3, Theme.Accent)
+            CreateIcon(KeyFrame, kCfg.Icon, 20, UDim2.new(0, 10, 0.5, -10), 3, Color3.fromRGB(255, 255, 255))
         end
 
         local Title = Instance.new("TextLabel")
-        Title.Size = UDim2.new(1, hasIcon and -122 or -100, 1, 0)
-        Title.Position = UDim2.new(0, hasIcon and 36 or 12, 0, 0)
+        Title.Size = UDim2.new(1, hasIcon and -124 or -100, 1, 0)
+        Title.Position = UDim2.new(0, hasIcon and 38 or 12, 0, 0)
         Title.BackgroundTransparency = 1
         Title.Text = kCfg.Name or "Keybind"
         Title.TextColor3 = Theme.Text
@@ -3323,7 +3280,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
 
         local ColorFrame = Instance.new("Frame")
         ColorFrame.LayoutOrder = NextOrder()
-        ColorFrame.Size = UDim2.new(1, 0, 0, 34)
+        ColorFrame.Size = UDim2.new(1, 0, 0, 36)
         ColorFrame.BackgroundColor3 = Theme.Element
         ColorFrame.ClipsDescendants = true
         ColorFrame.Parent = Container
@@ -3338,25 +3295,18 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
         CStroke.Transparency = 0.5
 
         local Header = Instance.new("TextButton")
-        Header.Size = UDim2.new(1, 0, 0, 34)
+        Header.Size = UDim2.new(1, 0, 0, 36)
         Header.BackgroundTransparency = 1
         Header.Text = ""
         Header.Parent = ColorFrame
 
         if hasIcon then
-            local IconPill = Instance.new("Frame")
-            IconPill.Size = UDim2.new(0, 22, 0, 22)
-            IconPill.Position = UDim2.new(0, 8, 0.5, -11)
-            IconPill.BackgroundColor3 = Theme.Background
-            IconPill.Parent = Header
-            Instance.new("UICorner", IconPill).CornerRadius = UDim.new(0, 7)
-            BindTheme(IconPill, "BackgroundColor3", "Background")
-            CreateIcon(IconPill, cCfg.Icon, 13, UDim2.new(0.5, -6.5, 0.5, -6.5), 3, Theme.Accent)
+            CreateIcon(Header, cCfg.Icon, 20, UDim2.new(0, 10, 0.5, -10), 3, Color3.fromRGB(255, 255, 255))
         end
 
         local Title = Instance.new("TextLabel")
-        Title.Size = UDim2.new(1, hasIcon and -88 or -66, 1, 0)
-        Title.Position = UDim2.new(0, hasIcon and 36 or 12, 0, 0)
+        Title.Size = UDim2.new(1, hasIcon and -90 or -66, 1, 0)
+        Title.Position = UDim2.new(0, hasIcon and 38 or 12, 0, 0)
         Title.BackgroundTransparency = 1
         Title.Text = cCfg.Name or "Color Picker"
         Title.TextColor3 = Theme.Text
@@ -3379,7 +3329,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
 
         local SVBox = Instance.new("TextButton")
         SVBox.Size = UDim2.new(1, -20, 0, 68)
-        SVBox.Position = UDim2.new(0, 10, 0, 38)
+        SVBox.Position = UDim2.new(0, 10, 0, 40)
         SVBox.BackgroundColor3 = Color3.fromHSV(h, 1, 1)
         SVBox.Text = ""
         SVBox.AutoButtonColor = false
@@ -3419,7 +3369,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
 
         local HueBar = Instance.new("TextButton")
         HueBar.Size = UDim2.new(1, -20, 0, 12)
-        HueBar.Position = UDim2.new(0, 10, 0, 112)
+        HueBar.Position = UDim2.new(0, 10, 0, 114)
         HueBar.BackgroundColor3 = Color3.new(1, 1, 1)
         HueBar.Text = ""
         HueBar.AutoButtonColor = false
@@ -3447,7 +3397,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
 
         local HexBox = Instance.new("TextBox")
         HexBox.Size = UDim2.new(0.48, -12, 0, 23)
-        HexBox.Position = UDim2.new(0, 10, 0, 130)
+        HexBox.Position = UDim2.new(0, 10, 0, 132)
         HexBox.BackgroundColor3 = Theme.Background
         HexBox.Text = "#" .. CurrentColor:ToHex():upper()
         HexBox.PlaceholderText = "#RRGGBB"
@@ -3462,7 +3412,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
 
         local RainbowBtn = Instance.new("TextButton")
         RainbowBtn.Size = UDim2.new(0.52, -12, 0, 23)
-        RainbowBtn.Position = UDim2.new(0.48, 2, 0, 130)
+        RainbowBtn.Position = UDim2.new(0.48, 2, 0, 132)
         RainbowBtn.BackgroundColor3 = Theme.Background
         RainbowBtn.Text = "Rainbow: OFF"
         RainbowBtn.TextColor3 = Theme.SubText
@@ -3557,7 +3507,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
             TriggerHaptic(0.2)
             TryxzLib:PlaySound("Click")
             Open = not Open
-            Tween(ColorFrame, Tweens.Smooth, {Size = UDim2.new(1, 0, 0, Open and 160 or 34)})
+            Tween(ColorFrame, Tweens.Smooth, {Size = UDim2.new(1, 0, 0, Open and 162 or 36)})
             Tween(CStroke, Tweens.Fast, {Color = Open and Theme.Accent or Theme.Divider, Transparency = Open and 0.2 or 0.5})
         end)
 
@@ -3588,7 +3538,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
 
         local DropFrame = Instance.new("Frame")
         DropFrame.LayoutOrder = NextOrder()
-        DropFrame.Size = UDim2.new(1, 0, 0, 34)
+        DropFrame.Size = UDim2.new(1, 0, 0, 36)
         DropFrame.BackgroundColor3 = Theme.Element
         DropFrame.ClipsDescendants = true
         DropFrame.Parent = Container
@@ -3603,24 +3553,16 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
         DStroke.Transparency = 0.5
 
         local Header = Instance.new("TextButton")
-        Header.Size = UDim2.new(1, 0, 0, 34)
+        Header.Size = UDim2.new(1, 0, 0, 36)
         Header.BackgroundTransparency = 1
         Header.Text = ""
         Header.Parent = DropFrame
 
         if hasIcon then
-            local IconPill = Instance.new("Frame")
-            IconPill.Size = UDim2.new(0, 22, 0, 22)
-            IconPill.Position = UDim2.new(0, 8, 0.5, -11)
-            IconPill.BackgroundColor3 = Theme.Background
-            IconPill.ZIndex = 3
-            IconPill.Parent = Header
-            Instance.new("UICorner", IconPill).CornerRadius = UDim.new(0, 7)
-            BindTheme(IconPill, "BackgroundColor3", "Background")
-            CreateIcon(IconPill, dCfg.Icon, 13, UDim2.new(0.5, -6.5, 0.5, -6.5), 4, Theme.Accent)
+            CreateIcon(Header, dCfg.Icon, 20, UDim2.new(0, 10, 0.5, -10), 4, Color3.fromRGB(255, 255, 255))
         end
 
-        local titleX = hasIcon and 36 or 12
+        local titleX = hasIcon and 38 or 12
         local Title = Instance.new("TextLabel")
         Title.Size = UDim2.new(0.45, -titleX, 1, 0)
         Title.Position = UDim2.new(0, titleX, 0, 0)
@@ -3676,7 +3618,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
             searchOffset = 26
             FilterBox = Instance.new("TextBox")
             FilterBox.Size = UDim2.new(1, -14, 0, 20)
-            FilterBox.Position = UDim2.new(0, 7, 0, 36)
+            FilterBox.Position = UDim2.new(0, 7, 0, 38)
             FilterBox.BackgroundColor3 = Theme.Background
             FilterBox.PlaceholderText = "Filter options..."
             FilterBox.PlaceholderColor3 = Theme.SubText
@@ -3690,7 +3632,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
 
         local ListHolder = Instance.new("ScrollingFrame")
         ListHolder.Size = UDim2.new(1, -12, 0, 130)
-        ListHolder.Position = UDim2.new(0, 6, 0, 36 + searchOffset)
+        ListHolder.Position = UDim2.new(0, 6, 0, 38 + searchOffset)
         ListHolder.BackgroundTransparency = 1
         ListHolder.ScrollBarThickness = 2
         ListHolder.ScrollBarImageColor3 = Theme.Accent
@@ -3704,15 +3646,15 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
 
         local VisibleCount = #Options
         local function GetOpenHeight()
-            local rowsH = math.min(VisibleCount, 6) * 26
-            return 40 + searchOffset + math.max(26, rowsH)
+            local rowsH = math.min(VisibleCount, 6) * 28
+            return 42 + searchOffset + math.max(28, rowsH)
         end
 
         local function ToggleDrop()
             TriggerHaptic(0.2)
             TryxzLib:PlaySound("Click")
             Open = not Open
-            Tween(DropFrame, Tweens.Smooth, {Size = UDim2.new(1, 0, 0, Open and GetOpenHeight() or 34)})
+            Tween(DropFrame, Tweens.Smooth, {Size = UDim2.new(1, 0, 0, Open and GetOpenHeight() or 36)})
             Tween(DStroke, Tweens.Fast, {Color = Open and Theme.Accent or Theme.Divider, Transparency = Open and 0.2 or 0.5})
             Tween(Arrow, Tweens.Smooth, {Rotation = Open and 180 or 0})
         end
@@ -3736,7 +3678,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
 
                 local OptBtn = Instance.new("TextButton")
                 OptBtn.LayoutOrder = i
-                OptBtn.Size = UDim2.new(1, 0, 0, 22)
+                OptBtn.Size = UDim2.new(1, 0, 0, 24)
                 OptBtn.BackgroundColor3 = Theme.Background
                 OptBtn.Text = ""
                 OptBtn.AutoButtonColor = false
@@ -3745,11 +3687,11 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
                 Instance.new("UICorner", OptBtn).CornerRadius = UDim.new(0, 9)
                 BindTheme(OptBtn, "BackgroundColor3", "Background")
 
-                local badge = BuildOptionIconBadge(OptBtn, optIcon, 7, -9, 4)
+                local badge = BuildOptionIconBadge(OptBtn, optIcon, 7, -10, 4)
 
                 local OptTxt = Instance.new("TextLabel")
-                OptTxt.Size = UDim2.new(1, badge and -34 or -14, 1, 0)
-                OptTxt.Position = UDim2.new(0, badge and 30 or 10, 0, 0)
+                OptTxt.Size = UDim2.new(1, badge and -36 or -14, 1, 0)
+                OptTxt.Position = UDim2.new(0, badge and 32 or 10, 0, 0)
                 OptTxt.BackgroundTransparency = 1
                 OptTxt.Text = optLabel
                 OptTxt.TextColor3 = Theme.SubText
@@ -3777,7 +3719,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
 
                 table.insert(OptEntries, {Btn = OptBtn, Label = optLabel})
             end
-            ListHolder.Size = UDim2.new(1, -12, 0, math.min(math.max(1, #Options), 6) * 26)
+            ListHolder.Size = UDim2.new(1, -12, 0, math.min(math.max(1, #Options), 6) * 28)
         end
 
         RebuildOptions(Options, OptIcons)
@@ -3871,7 +3813,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
 
         local DropFrame = Instance.new("Frame")
         DropFrame.LayoutOrder = NextOrder()
-        DropFrame.Size = UDim2.new(1, 0, 0, 34)
+        DropFrame.Size = UDim2.new(1, 0, 0, 36)
         DropFrame.BackgroundColor3 = Theme.Element
         DropFrame.ClipsDescendants = true
         DropFrame.Parent = Container
@@ -3886,24 +3828,16 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
         MStroke.Transparency = 0.5
 
         local Header = Instance.new("TextButton")
-        Header.Size = UDim2.new(1, 0, 0, 34)
+        Header.Size = UDim2.new(1, 0, 0, 36)
         Header.BackgroundTransparency = 1
         Header.Text = ""
         Header.Parent = DropFrame
 
         if hasIcon then
-            local IconPill = Instance.new("Frame")
-            IconPill.Size = UDim2.new(0, 22, 0, 22)
-            IconPill.Position = UDim2.new(0, 8, 0.5, -11)
-            IconPill.BackgroundColor3 = Theme.Background
-            IconPill.ZIndex = 3
-            IconPill.Parent = Header
-            Instance.new("UICorner", IconPill).CornerRadius = UDim.new(0, 7)
-            BindTheme(IconPill, "BackgroundColor3", "Background")
-            CreateIcon(IconPill, mCfg.Icon, 13, UDim2.new(0.5, -6.5, 0.5, -6.5), 4, Theme.Accent)
+            CreateIcon(Header, mCfg.Icon, 20, UDim2.new(0, 10, 0.5, -10), 4, Color3.fromRGB(255, 255, 255))
         end
 
-        local titleX = hasIcon and 36 or 12
+        local titleX = hasIcon and 38 or 12
         local Title = Instance.new("TextLabel")
         Title.Size = UDim2.new(0.42, -titleX, 1, 0)
         Title.Position = UDim2.new(0, titleX, 0, 0)
@@ -3955,7 +3889,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
 
         local ListHolder = Instance.new("Frame")
         ListHolder.Size = UDim2.new(1, -12, 0, 0)
-        ListHolder.Position = UDim2.new(0, 6, 0, 36)
+        ListHolder.Position = UDim2.new(0, 6, 0, 38)
         ListHolder.BackgroundTransparency = 1
         ListHolder.Parent = DropFrame
 
@@ -3977,7 +3911,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
             TriggerHaptic(0.2)
             TryxzLib:PlaySound("Click")
             Open = not Open
-            Tween(DropFrame, Tweens.Smooth, {Size = UDim2.new(1, 0, 0, Open and (40 + (#Options * 26)) or 34)})
+            Tween(DropFrame, Tweens.Smooth, {Size = UDim2.new(1, 0, 0, Open and (42 + (#Options * 28)) or 36)})
             Tween(MStroke, Tweens.Fast, {Color = Open and Theme.Accent or Theme.Divider, Transparency = Open and 0.2 or 0.5})
             Tween(Arrow, Tweens.Smooth, {Rotation = Open and 180 or 0})
         end)
@@ -3990,7 +3924,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
 
             local OptBtn = Instance.new("TextButton")
             OptBtn.LayoutOrder = i
-            OptBtn.Size = UDim2.new(1, 0, 0, 22)
+            OptBtn.Size = UDim2.new(1, 0, 0, 24)
             OptBtn.BackgroundColor3 = Selected[opt] and Theme.Accent or Theme.Background
             OptBtn.Text = ""
             OptBtn.AutoButtonColor = false
@@ -4001,11 +3935,11 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
             BindTheme(OptBtn, "BackgroundColor3", "Background", function() return not Selected[opt] end)
             OptButtons[opt] = OptBtn
 
-            local badge = BuildOptionIconBadge(OptBtn, optIcon, 7, -9, 4)
+            local badge = BuildOptionIconBadge(OptBtn, optIcon, 7, -10, 4)
 
             local OptTxt = Instance.new("TextLabel")
-            OptTxt.Size = UDim2.new(1, badge and -52 or -32, 1, 0)
-            OptTxt.Position = UDim2.new(0, badge and 30 or 10, 0, 0)
+            OptTxt.Size = UDim2.new(1, badge and -56 or -34, 1, 0)
+            OptTxt.Position = UDim2.new(0, badge and 32 or 10, 0, 0)
             OptTxt.BackgroundTransparency = 1
             OptTxt.Text = optLabel
             OptTxt.TextColor3 = Selected[opt] and Color3.fromRGB(255, 255, 255) or Theme.SubText
@@ -4015,7 +3949,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
             OptTxt.ZIndex = 3
             OptTxt.Parent = OptBtn
 
-            local CheckIcon = CreateIcon(OptBtn, "check", 12, UDim2.new(1, -20, 0.5, -6), 4, Color3.fromRGB(255, 255, 255))
+            local CheckIcon = CreateIcon(OptBtn, "check", 16, UDim2.new(1, -22, 0.5, -8), 4, Color3.fromRGB(255, 255, 255))
             if CheckIcon then
                 CheckIcon.Visible = Selected[opt] == true
                 OptChecks[opt] = CheckIcon
@@ -4572,9 +4506,9 @@ function TryxzLib:CreateWindow(config)
     BindTheme(TopDivider, "BackgroundColor3", "Divider")
 
     local hasWinIcon = Cfg.Icon ~= nil and tostring(Cfg.Icon) ~= ""
-    if hasWinIcon then CreateIcon(Topbar, Cfg.Icon, 22, UDim2.new(0, 13, 0.5, -11), 6, Color3.fromRGB(255, 255, 255)) end
+    if hasWinIcon then CreateIcon(Topbar, Cfg.Icon, 28, UDim2.new(0, 12, 0.5, -14), 6, Color3.fromRGB(255, 255, 255)) end
 
-    local textStartX = hasWinIcon and 42 or 16
+    local textStartX = hasWinIcon and 46 or 16
     local rightReserved = Cfg.Stats and 204 or 104
 
     local TitleLabel = Instance.new("TextLabel")
@@ -4626,16 +4560,15 @@ function TryxzLib:CreateWindow(config)
     SettingsBtn.Size = UDim2.new(0, 24, 0, 24)
     SettingsBtn.Position = UDim2.new(1, -64, 0.5, -12)
     SettingsBtn.BackgroundColor3 = Theme.Element
-    SettingsBtn.Text = "⚙"
-    SettingsBtn.TextColor3 = Theme.Text
-    SettingsBtn.Font = Enum.Font.GothamBold
-    SettingsBtn.TextSize = 12
+    SettingsBtn.Text = ""
     SettingsBtn.AutoButtonColor = false
     SettingsBtn.ZIndex = 6
     SettingsBtn.Parent = Topbar
     Instance.new("UICorner", SettingsBtn).CornerRadius = UDim.new(1, 0)
     BindAccent(SettingsBtn, "BackgroundColor3", function() return State.SettingsOpen end)
     BindTheme(SettingsBtn, "BackgroundColor3", "Element", function() return not State.SettingsOpen end)
+
+    CreateIcon(SettingsBtn, "settings", 16, UDim2.new(0.5, -8, 0.5, -8), 7, Color3.fromRGB(255, 255, 255))
 
     local CollapseUIBtn = Instance.new("TextButton")
     CollapseUIBtn.Size = UDim2.new(0, 26, 0, 24)
@@ -5046,7 +4979,7 @@ function TryxzLib:CreateWindow(config)
     }
     table.insert(AnimatedGradientBorders, EmblemGrad)
 
-    CreateIcon(EmblemBadge, Cfg.Icon or "user", 24, UDim2.new(0.5, -12, 0.5, -12), 15, Color3.fromRGB(255, 255, 255))
+    CreateIcon(EmblemBadge, Cfg.Icon or "user", 32, UDim2.new(0.5, -16, 0.5, -16), 15, Color3.fromRGB(255, 255, 255))
 
     local RolePill = Instance.new("Frame")
     RolePill.Size = UDim2.new(0, 74, 0, 17)
@@ -5938,7 +5871,7 @@ function TryxzLib:CreateWindow(config)
 
         local TabBtn = Instance.new("TextButton")
         TabBtn.LayoutOrder = Window.TabOrder
-        TabBtn.Size = UDim2.new(1, 0, 0, isLongName and 38 or 28)
+        TabBtn.Size = UDim2.new(1, 0, 0, isLongName and 40 or 32)
         TabBtn.BackgroundColor3 = Theme.Sidebar
         TabBtn.Text = ""
         TabBtn.AutoButtonColor = false
@@ -5962,7 +5895,7 @@ function TryxzLib:CreateWindow(config)
         Instance.new("UICorner", Indicator).CornerRadius = UDim.new(1, 0)
         ApplyAccentGradient(Indicator, 90)
 
-        if hasIcon then CreateIcon(TabBtn, tabIcon, 14, UDim2.new(0, 10, 0.5, -7), 2) end
+        if hasIcon then CreateIcon(TabBtn, tabIcon, 19, UDim2.new(0, 9, 0.5, -9.5), 2, Color3.fromRGB(255, 255, 255)) end
 
         local TabBadge = Instance.new("TextLabel")
         TabBadge.Size = UDim2.new(0, 0, 0, 14)
@@ -5981,8 +5914,8 @@ function TryxzLib:CreateWindow(config)
         BindAccent(TabBadge, "BackgroundColor3")
 
         local TabLbl = Instance.new("TextLabel")
-        TabLbl.Size = UDim2.new(1, hasIcon and -34 or -16, 1, 0)
-        TabLbl.Position = UDim2.new(0, hasIcon and 28 or 10, 0, 0)
+        TabLbl.Size = UDim2.new(1, hasIcon and -38 or -16, 1, 0)
+        TabLbl.Position = UDim2.new(0, hasIcon and 33 or 10, 0, 0)
         TabLbl.BackgroundTransparency = 1
         TabLbl.Text = tabText
         TabLbl.TextColor3 = Theme.SubText
@@ -6040,7 +5973,7 @@ function TryxzLib:CreateWindow(config)
             Tween(TabBtn, Tweens.Fast, {BackgroundColor3 = Theme.Element})
             Tween(TabLbl, Tweens.Fast, {TextColor3 = Theme.Text})
             Tween(TabStroke, Tweens.Fast, {Transparency = 0.55})
-            Tween(Indicator, Tweens.Bounce, {Size = UDim2.new(0, 3, 0, isLongName and 22 or 14)})
+            Tween(Indicator, Tweens.Bounce, {Size = UDim2.new(0, 3, 0, isLongName and 22 or 16)})
             ScrambleText(TabLbl, tabText, 0.25)
         end
 
@@ -6064,10 +5997,10 @@ function TryxzLib:CreateWindow(config)
             if badgeText and tostring(badgeText) ~= "" then
                 TabBadge.Text = " " .. tostring(badgeText) .. " "
                 TabBadge.Visible = true
-                TabLbl.Size = UDim2.new(1, hasIcon and -62 or -44, 1, 0)
+                TabLbl.Size = UDim2.new(1, hasIcon and -66 or -44, 1, 0)
             else
                 TabBadge.Visible = false
-                TabLbl.Size = UDim2.new(1, hasIcon and -34 or -16, 1, 0)
+                TabLbl.Size = UDim2.new(1, hasIcon and -38 or -16, 1, 0)
             end
         end
 
@@ -6170,3 +6103,4 @@ function TryxzLib:CreateWindow(config)
 end
 
 return TryxzLib
+ 
