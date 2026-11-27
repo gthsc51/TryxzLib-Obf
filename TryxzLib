@@ -26,6 +26,16 @@ local Tweens = {
 }
 
 -- ==========================================
+-- BUILT-IN NAMED ICON REGISTRY
+-- ==========================================
+local BuiltInIcons = {
+    ["main"] = "72765575990742",
+    ["user"] = "128089003610133",
+    ["X"] = "95188358607180",
+    ["check"] = "134532075926500"
+}
+
+-- ==========================================
 -- DUAL-GRADIENT MULTI-COLOR THEMES
 -- ==========================================
 local ThemeOrder = {"Obsidian", "Crimson Night", "Abyss Ocean", "Emerald Forest", "Solar Amber", "Sakura Dusk"}
@@ -676,12 +686,24 @@ function TryxzLib:PlaySound(soundOrType, customVolume)
 end
 
 -- ==========================================
--- SMART ICON RESOLVER & RENDERER (SOPORTE TOTAL DE IDs NUMÉRICOS)
+-- SMART ICON RESOLVER & RENDERER (SOPORTE DE NOMBRES + IDs NUMÉRICOS)
 -- ==========================================
+function TryxzLib:RegisterIcon(name, assetId)
+    if name and assetId then
+        BuiltInIcons[tostring(name)] = tostring(assetId)
+    end
+end
+
 local function ResolveSmartAssetUri(rawVal)
     if rawVal == nil then return nil, false end
     local strVal = tostring(rawVal):gsub("^%s+", ""):gsub("%s+$", "")
     if strVal == "" then return nil, false end
+
+    -- 1. Si coincide con un icono nombrado ("main", "user", "X", "check", o registrado por usuario)
+    local mapped = BuiltInIcons[strVal] or BuiltInIcons[string.lower(strVal)]
+    if mapped then
+        strVal = tostring(mapped)
+    end
 
     if string.find(strVal, "rbxthumb://", 1, true) or string.find(strVal, "https?://") or string.find(strVal, "rbxasset://", 1, true) then
         return strVal, true
@@ -689,7 +711,10 @@ local function ResolveSmartAssetUri(rawVal)
 
     local assetNum = strVal:match("^rbxassetid://(%d+)$") or strVal:match("^(%d+)$")
     if assetNum then
-        return "rbxthumb://type=Asset&id=" .. assetNum .. "&w=150&h=150", true
+        if #assetNum >= 12 then
+            return "rbxthumb://type=Asset&id=" .. assetNum .. "&w=150&h=150", true
+        end
+        return "rbxassetid://" .. assetNum, true
     end
 
     if string.find(strVal, "rbxassetid://", 1, true) then
@@ -1147,7 +1172,7 @@ function TryxzLib:Banner(bCfg)
     Instance.new("UICorner", IconOrb).CornerRadius = UDim.new(1, 0)
     ApplyAccentGradient(IconOrb, 45)
 
-    CreateIcon(IconOrb, bCfg.Icon or 10723407389, 13, UDim2.new(0.5, -6.5, 0.5, -6.5), 57)
+    CreateIcon(IconOrb, bCfg.Icon or "main", 13, UDim2.new(0.5, -6.5, 0.5, -6.5), 57)
 
     local Lbl = Instance.new("TextLabel")
     Lbl.Size = UDim2.new(1, -44, 1, -3)
@@ -1279,7 +1304,7 @@ function TryxzLib:Notify(config)
     OrbStroke.Thickness = 1.2
     ApplyAccentGradient(OrbStroke, 45)
 
-    CreateIcon(IconOrb, config.Icon or 10723407389, 15, UDim2.new(0.5, -7.5, 0.5, -7.5), 48, Theme.Accent)
+    CreateIcon(IconOrb, config.Icon or "main", 15, UDim2.new(0.5, -7.5, 0.5, -7.5), 48, Theme.Accent)
 
     local TitleLbl = Instance.new("TextLabel")
     TitleLbl.Size = UDim2.new(1, -88, 0, 17)
@@ -1625,14 +1650,13 @@ local function BuildKeySystem(KeyConfig, Cfg, TriggerHaptic, WriteConfigFile, On
     CloseKeyBtn.Position = UDim2.new(1, -12, 0, 12)
     CloseKeyBtn.AnchorPoint = Vector2.new(1, 0)
     CloseKeyBtn.BackgroundColor3 = Theme.Error
-    CloseKeyBtn.Text = "X"
-    CloseKeyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    CloseKeyBtn.Font = Enum.Font.GothamBlack
-    CloseKeyBtn.TextSize = 11
+    CloseKeyBtn.Text = ""
     CloseKeyBtn.AutoButtonColor = false
     CloseKeyBtn.ZIndex = 18
     CloseKeyBtn.Parent = KeyBox
     Instance.new("UICorner", CloseKeyBtn).CornerRadius = UDim.new(1, 0)
+
+    CreateIcon(CloseKeyBtn, "X", 12, UDim2.new(0.5, -6, 0.5, -6), 19, Color3.fromRGB(255, 255, 255))
 
     local RedGlowStroke = Instance.new("UIStroke", CloseKeyBtn)
     RedGlowStroke.Color = Theme.ErrorGlow
@@ -1677,7 +1701,7 @@ local function BuildKeySystem(KeyConfig, Cfg, TriggerHaptic, WriteConfigFile, On
     IBStroke.Thickness = 1.4
     ApplyAccentGradient(IBStroke, 0, true)
 
-    CreateIcon(IconBadge, KeyConfig.Icon or Cfg.Icon or 10723407389, 19, UDim2.new(0.5, -9.5, 0.5, -9.5), 15)
+    CreateIcon(IconBadge, KeyConfig.Icon or Cfg.Icon or "main", 19, UDim2.new(0.5, -9.5, 0.5, -9.5), 15)
 
     local KTitleLbl = Instance.new("TextLabel")
     KTitleLbl.LayoutOrder = 2
@@ -1932,7 +1956,8 @@ local function BuildKeySystem(KeyConfig, Cfg, TriggerHaptic, WriteConfigFile, On
                 WriteConfigFile()
             end
             AccLbl.Text = "Access Granted!"
-            AccArrow.Text = "✓"
+            AccArrow.Visible = false
+            CreateIcon(AccBadge, "check", 12, UDim2.new(0.5, -6, 0.5, -6), 17, Color3.fromRGB(255, 255, 255))
             Tween(InputStroke, Tweens.Fast, {Color = Theme.Success})
             task.wait(0.35)
             local closeK = Tween(KScale, Tweens.Smooth, {Scale = 0})
@@ -1985,7 +2010,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
         LockLbl.Size = UDim2.new(1, -16, 1, 0)
         LockLbl.Position = UDim2.new(0, 8, 0, 0)
         LockLbl.BackgroundTransparency = 1
-        LockLbl.Text = "🔒 Locked"
+        LockLbl.Text = "Locked"
         LockLbl.TextColor3 = Theme.Text
         LockLbl.Font = Enum.Font.GothamBold
         LockLbl.TextSize = 11
@@ -2000,7 +2025,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
         if type(eCfg) == "table" then
             if eCfg.Locked then
                 Locked = true
-                LockLbl.Text = "🔒 " .. tostring(eCfg.LockReason or "Locked")
+                LockLbl.Text = tostring(eCfg.LockReason or "Locked")
                 LockOverlay.Visible = true
             end
             if type(eCfg.VisibleIf) == "function" then
@@ -2012,7 +2037,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
         return {
             SetLocked = function(_, state, reason)
                 Locked = state == true
-                LockLbl.Text = "🔒 " .. tostring(reason or "Locked")
+                LockLbl.Text = tostring(reason or "Locked")
                 LockOverlay.Visible = Locked
             end,
             SetVisible = function(_, vis)
@@ -2146,7 +2171,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
     -- 3. LABEL
     function API:AddLabel(text, icon)
         local lblText = type(text) == "table" and (text.Text or "Label") or tostring(text or "Label")
-        local lblIcon = type(text) == "table" and text.Icon or icon or 10723407389
+        local lblIcon = type(text) == "table" and text.Icon or icon or "main"
 
         local LblFrame = Instance.new("Frame")
         LblFrame.LayoutOrder = NextOrder()
@@ -3654,7 +3679,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
             FilterBox.Size = UDim2.new(1, -14, 0, 20)
             FilterBox.Position = UDim2.new(0, 7, 0, 36)
             FilterBox.BackgroundColor3 = Theme.Background
-            FilterBox.PlaceholderText = "🔍 Filter options..."
+            FilterBox.PlaceholderText = "Filter options..."
             FilterBox.PlaceholderColor3 = Theme.SubText
             FilterBox.Text = ""
             FilterBox.TextColor3 = Theme.Text
@@ -3809,7 +3834,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
         local initNames, initIcons = GatherPlayers()
         local drop = API:AddDropdown({
             Name = pCfg.Name or "Select Player",
-            Icon = pCfg.Icon or 10747373176,
+            Icon = pCfg.Icon or "user",
             Flag = pCfg.Flag,
             Options = initNames,
             OptionIcons = initIcons,
@@ -3959,6 +3984,7 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
         end)
 
         local OptButtons = {}
+        local OptChecks = {}
         for i, opt in ipairs(Options) do
             local optIcon = OptIcons[opt] or OptIcons[tostring(opt)]
             local optLabel = tostring(opt)
@@ -3990,23 +4016,20 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
             OptTxt.ZIndex = 3
             OptTxt.Parent = OptBtn
 
-            local CheckDot = Instance.new("TextLabel")
-            CheckDot.Size = UDim2.new(0, 18, 1, 0)
-            CheckDot.Position = UDim2.new(1, -22, 0, 0)
-            CheckDot.BackgroundTransparency = 1
-            CheckDot.Text = Selected[opt] and "✓" or ""
-            CheckDot.TextColor3 = Color3.fromRGB(255, 255, 255)
-            CheckDot.Font = Enum.Font.GothamBlack
-            CheckDot.TextSize = 11
-            CheckDot.ZIndex = 3
-            CheckDot.Parent = OptBtn
+            local CheckIcon = CreateIcon(OptBtn, "check", 12, UDim2.new(1, -20, 0.5, -6), 4, Color3.fromRGB(255, 255, 255))
+            if CheckIcon then
+                CheckIcon.Visible = Selected[opt] == true
+                OptChecks[opt] = CheckIcon
+            end
 
             OptBtn.MouseButton1Click:Connect(function()
                 SpawnRipple(OptBtn)
                 TriggerHaptic(0.25)
                 TryxzLib:PlaySound("Toggle")
                 Selected[opt] = not Selected[opt]
-                CheckDot.Text = Selected[opt] and "✓" or ""
+                if OptChecks[opt] then
+                    OptChecks[opt].Visible = Selected[opt] == true
+                end
                 Tween(OptBtn, Tweens.Fast, {BackgroundColor3 = Selected[opt] and Theme.Accent or Theme.Background})
                 Tween(OptTxt, Tweens.Fast, {TextColor3 = Selected[opt] and Color3.fromRGB(255, 255, 255) or Theme.SubText})
                 UpdateSummary(true)
@@ -4023,6 +4046,9 @@ local function CreateElementFactory(Container, Window, Cfg, TriggerHaptic, Write
             end
             for opt, btn in pairs(OptButtons) do
                 btn.BackgroundColor3 = Selected[opt] and Theme.Accent or Theme.Background
+                if OptChecks[opt] then
+                    OptChecks[opt].Visible = Selected[opt] == true
+                end
             end
             UpdateSummary(not skipWrite)
         end
@@ -4192,7 +4218,7 @@ function TryxzLib:CreateWindow(config)
     local Cfg = {
         Title = config.Title or "TryxzLib",
         Subtitle = config.Subtitle or "",
-        Icon = config.Icon,
+        Icon = config.Icon or "user",
         Profile = config.Profile ~= false,
         Stats = config.Stats ~= false,
         SearchBar = config.SearchBar ~= false,
@@ -4834,20 +4860,9 @@ function TryxzLib:CreateWindow(config)
         SStroke.Color = Theme.Divider
         SStroke.Thickness = 1
 
-        local SearchIcon = Instance.new("TextLabel")
-        SearchIcon.Size = UDim2.new(0, 20, 1, 0)
-        SearchIcon.Position = UDim2.new(0, 8, 0, 0)
-        SearchIcon.BackgroundTransparency = 1
-        SearchIcon.Text = "🔍"
-        SearchIcon.TextColor3 = Theme.SubText
-        SearchIcon.Font = Enum.Font.Gotham
-        SearchIcon.TextSize = 10
-        SearchIcon.ZIndex = 6
-        SearchIcon.Parent = SearchHolder
-
         local SearchBox = Instance.new("TextBox")
-        SearchBox.Size = UDim2.new(1, -34, 1, 0)
-        SearchBox.Position = UDim2.new(0, 28, 0, 0)
+        SearchBox.Size = UDim2.new(1, -24, 1, 0)
+        SearchBox.Position = UDim2.new(0, 12, 0, 0)
         SearchBox.BackgroundTransparency = 1
         SearchBox.PlaceholderText = "Search elements..."
         SearchBox.PlaceholderColor3 = Theme.SubText
@@ -5032,7 +5047,7 @@ function TryxzLib:CreateWindow(config)
     }
     table.insert(AnimatedGradientBorders, EmblemGrad)
 
-    CreateIcon(EmblemBadge, Cfg.Icon or 10734950309, 24, UDim2.new(0.5, -12, 0.5, -12), 15, GoldBright)
+    CreateIcon(EmblemBadge, Cfg.Icon or "user", 24, UDim2.new(0.5, -12, 0.5, -12), 15, Color3.fromRGB(255, 255, 255))
 
     local RolePill = Instance.new("Frame")
     RolePill.Size = UDim2.new(0, 74, 0, 17)
@@ -6156,3 +6171,4 @@ function TryxzLib:CreateWindow(config)
 end
 
 return TryxzLib
+ 
