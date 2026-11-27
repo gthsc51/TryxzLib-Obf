@@ -688,7 +688,7 @@ function TryxzLib:PlaySound(soundOrType, customVolume)
 end
 
 -- ==========================================
--- SMART ICON RESOLVER & CRISP RENDERER
+-- SMART ICON RESOLVER & CIRCULAR RENDERER
 -- ==========================================
 function TryxzLib:RegisterIcon(name, assetId)
     if name and assetId then
@@ -712,7 +712,6 @@ local function ResolveSmartAssetUri(rawVal)
 
     local assetNum = strVal:match("^rbxassetid://(%d+)$") or strVal:match("^(%d+)$")
     if assetNum then
-        -- Usa rbxthumb HD 420x420 para que cualquier ID (Decal o Image) cargue limpio y nítido sin bordes cuadrados
         return "rbxthumb://type=Asset&id=" .. assetNum .. "&w=420&h=420", true
     end
 
@@ -736,10 +735,12 @@ local function CreateIcon(parent, iconValue, size, pos, zindex, customColor)
         img.ImageTransparency = 0
         img.Image = resolved
         img.ImageColor3 = customColor or Color3.fromRGB(255, 255, 255)
-        img.ScaleType = Enum.ScaleType.Fit
+        img.ScaleType = Enum.ScaleType.Crop
         img.ResampleMode = Enum.ResamplerMode.Default
         img.ZIndex = zindex or 10
         img.Parent = parent
+        Instance.new("UICorner", img).CornerRadius = UDim.new(1, 0)
+        Instance.new("UIAspectRatioConstraint", img).AspectRatio = 1
         return img
     else
         local lbl = Instance.new("TextLabel")
@@ -752,6 +753,7 @@ local function CreateIcon(parent, iconValue, size, pos, zindex, customColor)
         lbl.TextSize = math.max(12, size - 2)
         lbl.ZIndex = zindex or 10
         lbl.Parent = parent
+        Instance.new("UICorner", lbl).CornerRadius = UDim.new(1, 0)
         return lbl
     end
 end
@@ -767,6 +769,7 @@ local function BuildOptionIconBadge(parent, iconValue, posX, posY, zindex)
     badge.BorderSizePixel = 0
     badge.ZIndex = zindex or 4
     badge.Parent = parent
+    Instance.new("UICorner", badge).CornerRadius = UDim.new(1, 0)
 
     if isAsset then
         local img = Instance.new("ImageLabel")
@@ -776,9 +779,11 @@ local function BuildOptionIconBadge(parent, iconValue, posX, posY, zindex)
         img.BorderSizePixel = 0
         img.Image = resolved
         img.ImageColor3 = Color3.fromRGB(255, 255, 255)
-        img.ScaleType = Enum.ScaleType.Fit
+        img.ScaleType = Enum.ScaleType.Crop
         img.ZIndex = (zindex or 4) + 1
         img.Parent = badge
+        Instance.new("UICorner", img).CornerRadius = UDim.new(1, 0)
+        Instance.new("UIAspectRatioConstraint", img).AspectRatio = 1
     else
         local lbl = Instance.new("TextLabel")
         lbl.Size = UDim2.new(1, 0, 1, 0)
@@ -1171,7 +1176,7 @@ function TryxzLib:Banner(bCfg)
     Instance.new("UICorner", IconOrb).CornerRadius = UDim.new(1, 0)
     ApplyAccentGradient(IconOrb, 45)
 
-    CreateIcon(IconOrb, bCfg.Icon or "main", 18, UDim2.new(0.5, -9, 0.5, -9), 57)
+    CreateIcon(IconOrb, bCfg.Icon or "main", 20, UDim2.new(0.5, -10, 0.5, -10), 57)
 
     local Lbl = Instance.new("TextLabel")
     Lbl.Size = UDim2.new(1, -46, 1, -3)
@@ -1296,14 +1301,14 @@ function TryxzLib:Notify(config)
     IconOrb.BackgroundColor3 = Theme.Element
     IconOrb.ZIndex = 47
     IconOrb.Parent = NotifFrame
-    Instance.new("UICorner", IconOrb).CornerRadius = UDim.new(0, 10)
+    Instance.new("UICorner", IconOrb).CornerRadius = UDim.new(1, 0)
 
     local OrbStroke = Instance.new("UIStroke", IconOrb)
     OrbStroke.Color = Color3.new(1, 1, 1)
     OrbStroke.Thickness = 1.2
     ApplyAccentGradient(OrbStroke, 45)
 
-    CreateIcon(IconOrb, config.Icon or "main", 22, UDim2.new(0.5, -11, 0.5, -11), 48, Color3.fromRGB(255, 255, 255))
+    CreateIcon(IconOrb, config.Icon or "main", 26, UDim2.new(0.5, -13, 0.5, -13), 48, Color3.fromRGB(255, 255, 255))
 
     local TitleLbl = Instance.new("TextLabel")
     TitleLbl.Size = UDim2.new(1, -92, 0, 17)
@@ -1646,21 +1651,26 @@ local function BuildKeySystem(KeyConfig, Cfg, TriggerHaptic, WriteConfigFile, On
     local CloseKeyBtn = Instance.new("TextButton")
     CloseKeyBtn.Name = "CloseKeySystemBtn"
     CloseKeyBtn.Size = UDim2.new(0, 26, 0, 26)
-    CloseKeyBtn.Position = UDim2.new(1, -12, 0, 12)
+    CloseKeyBtn.Position = UDim2.new(1, -10, 0, 10)
     CloseKeyBtn.AnchorPoint = Vector2.new(1, 0)
-    CloseKeyBtn.BackgroundColor3 = Theme.Error
-    CloseKeyBtn.Text = ""
+    CloseKeyBtn.BackgroundTransparency = 1
+    CloseKeyBtn.BorderSizePixel = 0
+    CloseKeyBtn.Text = "X"
+    CloseKeyBtn.TextColor3 = Theme.Error
+    CloseKeyBtn.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+    CloseKeyBtn.TextStrokeTransparency = 0.65
+    CloseKeyBtn.Font = Enum.Font.GothamBlack
+    CloseKeyBtn.TextSize = 15
     CloseKeyBtn.AutoButtonColor = false
     CloseKeyBtn.ZIndex = 18
     CloseKeyBtn.Parent = KeyBox
-    Instance.new("UICorner", CloseKeyBtn).CornerRadius = UDim.new(1, 0)
 
-    CreateIcon(CloseKeyBtn, "x", 16, UDim2.new(0.5, -8, 0.5, -8), 19, Color3.fromRGB(255, 255, 255))
-
-    local RedGlowStroke = Instance.new("UIStroke", CloseKeyBtn)
-    RedGlowStroke.Color = Theme.ErrorGlow
-    RedGlowStroke.Thickness = 1.6
-    RedGlowStroke.Transparency = 0.15
+    CloseKeyBtn.MouseEnter:Connect(function()
+        Tween(CloseKeyBtn, Tweens.Fast, {TextColor3 = Theme.ErrorGlow, TextSize = 17})
+    end)
+    CloseKeyBtn.MouseLeave:Connect(function()
+        Tween(CloseKeyBtn, Tweens.Fast, {TextColor3 = Theme.Error, TextSize = 15})
+    end)
 
     CloseKeyBtn.MouseButton1Click:Connect(function()
         TriggerHaptic(0.35)
@@ -1700,7 +1710,7 @@ local function BuildKeySystem(KeyConfig, Cfg, TriggerHaptic, WriteConfigFile, On
     IBStroke.Thickness = 1.4
     ApplyAccentGradient(IBStroke, 0, true)
 
-    CreateIcon(IconBadge, KeyConfig.Icon or Cfg.Icon or "main", 26, UDim2.new(0.5, -13, 0.5, -13), 15, Color3.fromRGB(255, 255, 255))
+    CreateIcon(IconBadge, KeyConfig.Icon or Cfg.Icon or "main", 34, UDim2.new(0.5, -17, 0.5, -17), 15, Color3.fromRGB(255, 255, 255))
 
     local KTitleLbl = Instance.new("TextLabel")
     KTitleLbl.LayoutOrder = 2
@@ -1956,7 +1966,7 @@ local function BuildKeySystem(KeyConfig, Cfg, TriggerHaptic, WriteConfigFile, On
             end
             AccLbl.Text = "Access Granted!"
             AccArrow.Visible = false
-            CreateIcon(AccBadge, "check", 16, UDim2.new(0.5, -8, 0.5, -8), 17, Color3.fromRGB(255, 255, 255))
+            CreateIcon(AccBadge, "check", 18, UDim2.new(0.5, -9, 0.5, -9), 17, Color3.fromRGB(255, 255, 255))
             Tween(InputStroke, Tweens.Fast, {Color = Theme.Success})
             task.wait(0.35)
             local closeK = Tween(KScale, Tweens.Smooth, {Scale = 0})
@@ -4966,7 +4976,7 @@ function TryxzLib:CreateWindow(config)
     EmblemBadge.BackgroundColor3 = Theme.Background
     EmblemBadge.ZIndex = 13
     EmblemBadge.Parent = ArchitectCreditsCard
-    Instance.new("UICorner", EmblemBadge).CornerRadius = UDim.new(0, 12)
+    Instance.new("UICorner", EmblemBadge).CornerRadius = UDim.new(1, 0)
 
     local EmblemStroke = Instance.new("UIStroke", EmblemBadge)
     EmblemStroke.Color = Color3.new(1, 1, 1)
@@ -4979,7 +4989,7 @@ function TryxzLib:CreateWindow(config)
     }
     table.insert(AnimatedGradientBorders, EmblemGrad)
 
-    CreateIcon(EmblemBadge, Cfg.Icon or "user", 32, UDim2.new(0.5, -16, 0.5, -16), 15, Color3.fromRGB(255, 255, 255))
+    CreateIcon(EmblemBadge, Cfg.Icon or "user", 36, UDim2.new(0.5, -18, 0.5, -18), 15, Color3.fromRGB(255, 255, 255))
 
     local RolePill = Instance.new("Frame")
     RolePill.Size = UDim2.new(0, 74, 0, 17)
@@ -6103,4 +6113,3 @@ function TryxzLib:CreateWindow(config)
 end
 
 return TryxzLib
- 
