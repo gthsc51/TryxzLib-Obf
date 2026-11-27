@@ -686,7 +686,7 @@ function TryxzLib:PlaySound(soundOrType, customVolume)
 end
 
 -- ==========================================
--- SMART ICON RESOLVER & RENDERER (SOPORTE DE NOMBRES + IDs NUMÉRICOS)
+-- SMART ICON RESOLVER & RENDERER ("main", "user", "X", "check" + Numeric IDs)
 -- ==========================================
 function TryxzLib:RegisterIcon(name, assetId)
     if name and assetId then
@@ -699,7 +699,6 @@ local function ResolveSmartAssetUri(rawVal)
     local strVal = tostring(rawVal):gsub("^%s+", ""):gsub("%s+$", "")
     if strVal == "" then return nil, false end
 
-    -- 1. Si coincide con un icono nombrado ("main", "user", "X", "check", o registrado por usuario)
     local mapped = BuiltInIcons[strVal] or BuiltInIcons[string.lower(strVal)]
     if mapped then
         strVal = tostring(mapped)
@@ -6171,4 +6170,3 @@ function TryxzLib:CreateWindow(config)
 end
 
 return TryxzLib
- 
